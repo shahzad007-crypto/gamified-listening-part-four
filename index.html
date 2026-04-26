@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Misheard Detective - Multi-Phase Challenge</title>
+    <style>
+        :root {
+            --navy: #001f3f;
+            --gold: #FFD700;
+            --white: #ffffff;
+            --soft-gold: #fff3b0;
+        }
+
+        body {
+            background-color: var(--navy);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .creator-tag {
+            font-size: 12px;
+            color: var(--soft-gold);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .phase-badge {
+            background-color: var(--gold);
+            color: var(--navy);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--soft-gold);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .audio-box {
+            background: linear-gradient(145deg, #002b55, #001f3f);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--gold);
+        }
+
+        .audio-box.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+            border-color: #666;
+        }
+
+        .play-icon {
+            font-size: 50px;
+            color: var(--gold);
+        }
+
+        .summary-box {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            line-height: 2.3;
+            font-size: 18px;
+            color: var(--white);
+            border-left: 5px solid var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .summary-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--gold);
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 18px;
+            width: 140px;
+            text-align: center;
+            outline: none;
+            padding: 0 5px;
+            transition: all 0.3s;
+        }
+
+        .summary-input:disabled {
+            border-bottom-width: 3px;
+        }
+
+        .summary-input::placeholder {
+            color: rgba(255, 215, 0, 0.3);
+            font-size: 12px;
+        }
+
+        .btn-submit {
+            background-color: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            margin-top: 25px;
+            min-height: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .correct-bg { color: #2ecc71; border-bottom-color: #2ecc71 !important; }
+        .wrong-bg { color: #e74c3c; border-bottom-color: #e74c3c !important; }
+
+        .correct-msg { color: #2ecc71; border: 1px solid #2ecc71; background: rgba(46, 204, 113, 0.1); }
+        .wrong-msg { color: #e74c3c; border: 1px solid #e74c3c; background: rgba(231, 76, 60, 0.1); }
+
+        .hidden { display: none; }
+
+        .rules-tag {
+            color: #ff4c4c;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        #next-phase-btn {
+            background-color: var(--white);
+            color: var(--navy);
+            margin-top: 20px;
+            display: none;
+        }
+
+        #teacher-key {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--soft-gold);
+            text-align: left;
+            border: 1px dashed var(--gold);
+            opacity: 0.1;
+            transition: opacity 0.3s;
+        }
+        #teacher-key:hover {
+            opacity: 1;
+        }
+
+        .progress-indicator {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div class="creator-tag">Created by: Muhammad shahzad_utas_ibra_2025-2026</div>
+
+        <div id="game-screen">
+            <div class="phase-badge" id="phase-label">Phase 1</div>
+            <div class="progress-indicator" id="overall-progress">Phase 1 of 5</div>
+            <h1>🕵️ Summary Mission</h1>
+            <p class="subtitle" id="phase-desc">Listen for contradictions! The first thing mentioned might be a mistake.</p>
+            
+            <div class="rules-tag">RULE: NO MORE THAN ONE WORD OR A NUMBER</div>
+
+            <div class="audio-box" id="speaker-btn" onclick="playAudio()">
+                <div class="play-icon" id="play-icon">🔊</div>
+                <p id="audio-status">Click to Hear Interrogation (1 Listen Only)</p>
+                <div id="voice-type" style="font-size: 12px; margin-top: 5px; color: var(--gold);">Calibrating Audio...</div>
+            </div>
+
+            <div id="summary-content" class="summary-box">
+                <!-- Content generated by JS -->
+            </div>
+
+            <button class="btn-submit" id="submit-btn" onclick="checkSummary()">Submit Investigation Report</button>
+            <button class="btn-submit" id="next-phase-btn" onclick="loadNextPhase()">Proceed to Next Phase (Teacher Only)</button>
+
+            <div id="feedback" class="hidden"></div>
+
+            <div id="teacher-key">
+                <strong>[TEACHER ONLY] Answer Key:</strong><br>
+                <span id="key-text"></span>
+            </div>
+        </div>
+
+        <div id="final-screen" class="hidden">
+            <h1 style="font-size: 48px; color: var(--gold);">MISSION EVALUATION</h1>
+            <p id="final-msg" style="font-size: 24px; margin: 20px 0;"></p>
+            <div id="final-score-box" style="font-size: 60px; font-weight: bold; color: var(--gold); margin-bottom: 30px;"></div>
+            <button class="btn-submit" onclick="location.reload()">Start New Career</button>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            {
+                title: "Phase 1: The Gallery Heist",
+                description: "Difficulty: Moderate. A museum guard discusses a recent theft.",
+                template: `The primary artifact was removed from the <input type="text" class="summary-input" placeholder="[20]" id="gap0" autocomplete="off"> gallery. The security logs indicate the silent alarm was triggered at <input type="text" class="summary-input" placeholder="[21]" id="gap1" autocomplete="off"> pm. The suspect was described as wearing a <input type="text" class="summary-input" placeholder="[22]" id="gap2" autocomplete="off"> jacket. To escape, the intruder used a stolen <input type="text" class="summary-input" placeholder="[23]" id="gap3" autocomplete="off"> found in the loading bay. The estimated value of the loss is <input type="text" class="summary-input" placeholder="[24]" id="gap4" autocomplete="off"> million. Surprisingly, the thief left behind a piece of <input type="text" class="summary-input" placeholder="[25]" id="gap5" autocomplete="off"> at the scene.`,
+                audio: "Everything was quiet until about 9:00 pm in the East Gallery... no, wait, the sensor was actually in the North Gallery. We checked the logs and the alarm went off at 9:15, though we didn't see it until 9:30. Let's record 9:15. The witness saw someone in a bright green coat... oh, hold on, they've just corrected that; it was a dark blue jacket. The thief didn't have a car; they grabbed a bicycle from the loading area to get away. The insurance company says the painting is worth 4 million, but the auction records show it is closer to 6 million dollars. Strangely, we found a single silver button near the frame. It was definitely a button.",
+                answers: ["north", "9:15", "blue", "bicycle", "6", "button"],
+                rate: 0.85
+            },
+            {
+                title: "Phase 2: The Delayed Expedition",
+                description: "Difficulty: High. A travel agent explains changes to a group itinerary.",
+                template: `The group will now depart on the <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off"> of October. The primary destination has been changed from Italy to <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off">. Travelers are advised that the total cost has increased by <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off"> percent. The new meeting point is located near the <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> station. For safety, each member must carry a personal <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> at all times. The journey will last for a duration of <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off"> days.`,
+                audio: "Good morning everyone. I have some updates for our October 5th tour. Due to the weather, we are pushing the start back to October 12th. I'm afraid we won't be visiting Rome; we've swapped Italy for Greece instead. Because of these last-minute changes, the price has gone up by 5%... actually, with the new taxes, it is a 10% increase. Please don't meet at the airport; gather near the central train station. It is vital that you keep your passport with you... well, more importantly, your whistle. Yes, a safety whistle is mandatory. The trip was going to be two weeks, but now it's only 10 days.",
+                answers: ["12th", "greece", "10", "train", "whistle", "10"],
+                rate: 0.92
+            },
+            {
+                title: "Phase 3: The Tech Seminar",
+                description: "Difficulty: Very High. An organizer discusses a conference schedule.",
+                template: `The opening speech is scheduled to take place in the <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off"> Room. The speaker, Dr. Miller, specializes in the field of <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off">. Attendees can enjoy a lunch break at <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off"> o'clock. The workshop on the second floor has a limit of <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> participants. To get a certificate, students must complete a <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> online. The conference will conclude with a formal <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off"> in the evening.`,
+                audio: "Welcome to the Annual Tech Meet. We've moved the keynote from the Blue Room to the Gold Room. Our first guest is Dr. Miller, an expert in Robotics... wait, he changed his topic to Artificial Intelligence last night. Let's go with AI. Lunch was planned for 12:00, but the caterers requested 1:30 instead. The morning workshop is popular; we had 20 spots, but we've increased it to 35. To get your credits, you don't need an exam, just a short survey. Please fill out the survey online. Finally, don't miss the dinner at 7:00 pm. Oh, wait, the schedule says it's a reception, not a dinner.",
+                answers: ["gold", "intelligence", "1:30", "35", "survey", "reception"],
+                rate: 0.98
+            },
+            {
+                title: "Phase 4: The Construction Project",
+                description: "Difficulty: Expert. A manager details a building site's progress.",
+                template: `The project was originally supposed to finish in the year <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off">. The total budget for the foundation was <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off"> thousand dollars. The builders discovered an ancient <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off"> under the site. Because of this, the work was delayed by <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> months. The manager is worried about the high cost of <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> recently. Ultimately, the new building will be used as a <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off">.`,
+                audio: "The site update for the downtown project is ready. We were on track for 2024, but 2025 is now the realistic completion date. The foundation cost 400 thousand... no, wait, the final invoice was 450 thousand dollars. Last week, the crew found a tunnel... actually, looking at the report, it was an old well. This discovery stopped us for 3 months. Well, with the paperwork, it was more like 5 months. I'm concerned about the price of steel; it's doubled lately. We were going to build apartments, but the council voted to make it a library instead. It will be a public library.",
+                answers: ["2025", "450", "well", "5", "steel", "library"],
+                rate: 1.05
+            },
+            {
+                title: "Phase 5: Environmental Forensic",
+                description: "Difficulty: Master. A scientist analyzes a pollution incident.",
+                template: `The chemical leak was first detected in the <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off"> River. Scientists found that the water acidity level was <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off">. The local wildlife was affected, especially the <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off"> population. To fix the problem, they will add <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> to the water. The investigation found the company was hiding <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> from the public. The total fine for the company will be <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off"> million pounds.`,
+                audio: "This is a serious environmental report. The spill started in the Sandy Creek, then moved to the Great River... wait, the satellite shows it's actually the Blue River. We measured a pH of 4... no, sorry, it's 3.5, which is much worse. We've seen many dead fish, but the biggest concern is the frogs. The frog population is in danger. We are going to dump tons of limestone to neutralize the acid. It turns out the factory was hiding their internal photos. No, the report says it was their maps. Actually, it was their records! They hid the records. The judge announced a 12 million pound fine, but after the appeal, it was lowered to 9 million.",
+                answers: ["blue", "3.5", "frogs", "limestone", "records", "9"],
+                rate: 1.12
+            }
+        ];
+
+        let currentPhaseIdx = 0;
+        let totalScore = 0;
+        let audioPlayed = false;
+        const synth = window.speechSynthesis;
+        let naturalVoice = null;
+
+        function loadVoices() {
+            const voices = synth.getVoices();
+            naturalVoice = voices.find(v => v.name.includes('Google') && v.lang.includes('en')) || 
+                           voices.find(v => v.name.includes('Natural')) ||
+                           voices[0];
+            if (naturalVoice) document.getElementById('voice-type').innerText = "Evidence Voice: " + naturalVoice.name;
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function setupPhase() {
+            const phase = missions[currentPhaseIdx];
+            document.getElementById('phase-label').innerText = phase.title;
+            document.getElementById('phase-desc').innerText = phase.description;
+            document.getElementById('overall-progress').innerText = `Phase ${currentPhaseIdx + 1} of ${missions.length}`;
+            document.getElementById('summary-content').innerHTML = phase.template;
+            document.getElementById('key-text').innerText = phase.answers.map((a, i) => `${i + 1}: ${a}`).join(' | ');
+            
+            // Reset UI
+            audioPlayed = false;
+            document.getElementById('speaker-btn').classList.remove('disabled');
+            document.getElementById('audio-status').innerText = "Click to Hear Interrogation (1 Listen Only)";
+            document.getElementById('play-icon').innerText = "🔊";
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('next-phase-btn').style.display = 'none';
+        }
+
+        function playAudio() {
+            if (audioPlayed) return;
+            audioPlayed = true;
+
+            const btn = document.getElementById('speaker-btn');
+            btn.classList.add('disabled');
+            document.getElementById('audio-status').innerText = "Evidence Recorded (No Replays)";
+            document.getElementById('play-icon').innerText = "🎧";
+
+            if (synth.speaking) synth.cancel();
+            const phase = missions[currentPhaseIdx];
+            const utterance = new SpeechSynthesisUtterance(phase.audio);
+            if (naturalVoice) utterance.voice = naturalVoice;
+            utterance.rate = phase.rate; 
+            synth.speak(utterance);
+        }
+
+        function checkSummary() {
+            if (synth.speaking) synth.cancel();
+            
+            const phase = missions[currentPhaseIdx];
+            let phaseCorrect = 0;
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+
+            for (let i = 0; i < phase.answers.length; i++) {
+                const input = document.getElementById('gap' + i);
+                const userVal = input.value.trim().toLowerCase();
+                const correctVal = phase.answers[i].toLowerCase();
+
+                if (userVal === correctVal) {
+                    input.classList.add('correct-bg');
+                    phaseCorrect++;
+                } else {
+                    input.classList.add('wrong-bg');
+                }
+                input.disabled = true;
+            }
+
+            const phaseScore = Math.round((phaseCorrect / phase.answers.length) * 100);
+            totalScore += phaseScore;
+
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-phase-btn').style.display = 'block';
+
+            if (phaseScore === 100) {
+                feedback.innerText = `✅ EXCELLENT! Phase Score: 100%. (Teacher: Review then click Proceed)`;
+                feedback.className = "correct-msg";
+            } else {
+                feedback.innerText = `❌ Phase Score: ${phaseScore}%. (Teacher: Elicit correct answers then click Proceed)`;
+                feedback.className = "wrong-msg";
+            }
+        }
+
+        function loadNextPhase() {
+            currentPhaseIdx++;
+            if (currentPhaseIdx < missions.length) {
+                setupPhase();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('game-screen').classList.add('hidden');
+            const final = document.getElementById('final-screen');
+            final.classList.remove('hidden');
+            
+            const finalPercentage = Math.round(totalScore / missions.length);
+            document.getElementById('final-score-box').innerText = finalPercentage + "%";
+            
+            let msg = "";
+            if (finalPercentage === 100) msg = "Master of Interrogation! Your ears are flawless.";
+            else if (finalPercentage >= 70) msg = "Elite Detective. You handled the distractors well.";
+            else if (finalPercentage >= 40) msg = "Senior Detective. Some suspects fooled you, but you caught the main points.";
+            else msg = "Recruit. You were confused by the witness's corrections. Back to the training room!";
+            
+            document.getElementById('final-msg').innerText = msg;
+        }
+
+        window.onload = () => {
+            loadVoices();
+            setupPhase();
+        };
+    </script>
+</body>
+</html>
